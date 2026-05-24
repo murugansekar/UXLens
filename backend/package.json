@@ -1,0 +1,23 @@
+{
+  "name": "uxlens-backend",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=18.18.0"
+  },
+  "scripts": {
+    "dev": "node --watch -r dotenv/config src/server.js",
+    "start": "node -r dotenv/config src/server.js",
+    "db:init": "node -r dotenv/config src/db-init.js"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^0.10.4",
+    "@vercel/blob": "^2.4.0",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.1",
+    "multer": "^2.1.1"
+  }
+}

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>UXLens AI — Prototype</title>
+<link rel="stylesheet" href="design-system/colors_and_type.css">
+<style>
+  html,body{margin:0;height:100%;font-family:var(--ss-font-body);background:var(--ux-app-bg);color:var(--ux-fg);}
+  *{box-sizing:border-box}
+  #root{height:100vh;display:flex;overflow:hidden}
+  [data-lucide]{stroke-width:1.75}
+  ::selection{background:var(--ux-accent-tint);color:var(--ux-fg)}
+
+  /* ─── Theme tokens (light) ─────────────────────────────────────────── */
+  :root{
+    --ux-accent:        var(--ss-primary-500);
+    --ux-accent-50:     var(--ss-primary-50);
+    --ux-accent-100:    var(--ss-primary-100);
+    --ux-accent-200:    var(--ss-primary-200);
+    --ux-accent-600:    var(--ss-primary-600);
+    --ux-accent-700:    var(--ss-primary-700);
+    --ux-accent-tint:   rgba(0,130,141,0.10);
+
+    --ux-app-bg:        #FAFBFC;
+    --ux-panel-bg:      #FFFFFF;
+    --ux-panel-bg-alt:  #F6F7F9;
+    --ux-elev-bg:       #FFFFFF;
+    --ux-fg:            var(--ss-secondary-900);
+    --ux-fg-muted:      var(--ss-secondary-600);
+    --ux-fg-subtle:     var(--ss-neutral-500);
+    --ux-border:        #E4E7EB;
+    --ux-border-strong: #C9CFD8;
+    --ux-grid:          rgba(15,23,42,0.04);
+    --ux-shadow-sm:     0 1px 2px rgba(15,23,42,0.04), 0 1px 1px rgba(15,23,42,0.03);
+    --ux-shadow-md:     0 4px 16px rgba(15,23,42,0.06), 0 1px 2px rgba(15,23,42,0.04);
+    --ux-shadow-lg:     0 16px 40px rgba(15,23,42,0.12);
+
+    --ux-sev-critical:  #DC2626;
+    --ux-sev-high:      #F97316;
+    --ux-sev-medium:    #F59E0B;
+    --ux-sev-low:       #0EA5E9;
+    --ux-sev-info:      #94A3B8;
+  }
+
+  /* ─── Theme tokens (dark) ──────────────────────────────────────────── */
+  body[data-theme="dark"]{
+    --ux-app-bg:        #0B0F14;
+    --ux-panel-bg:      #11161D;
+    --ux-panel-bg-alt:  #161C25;
+    --ux-elev-bg:       #1A212B;
+    --ux-fg:            #E8EBF0;
+    --ux-fg-muted:      #A0A8B5;
+    --ux-fg-subtle:     #6B7280;
+    --ux-border:        #232A35;
+    --ux-border-strong: #303846;
+    --ux-grid:          rgba(255,255,255,0.04);
+    --ux-shadow-sm:     0 1px 2px rgba(0,0,0,0.4);
+    --ux-shadow-md:     0 4px 16px rgba(0,0,0,0.4);
+    --ux-shadow-lg:     0 16px 40px rgba(0,0,0,0.55);
+  }
+
+  /* Subtle dot grid backdrop used on canvases */
+  .ux-dotgrid{
+    background-image: radial-gradient(circle, var(--ux-grid) 1px, transparent 1px);
+    background-size: 16px 16px;
+  }
+
+  /* Pulse ring used by agent dot & live indicators */
+  @keyframes uxPulse{
+    0%{box-shadow:0 0 0 0 currentColor; opacity:.9}
+    70%{box-shadow:0 0 0 9px transparent; opacity:0}
+    100%{box-shadow:0 0 0 0 transparent; opacity:0}
+  }
+  .ux-pulse::before{
+    content:'';position:absolute;inset:-2px;border-radius:inherit;
+    animation:uxPulse 1.6s cubic-bezier(.4,0,.2,1) infinite;
+    color:inherit;pointer-events:none;
+  }
+
+  /* Mono caret blink for trace lines */
+  @keyframes uxCaret{0%,49%{opacity:1}50%,100%{opacity:0}}
+  .ux-caret::after{content:'▍';margin-left:1px;animation:uxCaret 1s steps(1) infinite;color:var(--ux-accent)}
+
+  /* Scrollbar polish */
+  *::-webkit-scrollbar{width:10px;height:10px}
+  *::-webkit-scrollbar-thumb{background:var(--ux-border);border-radius:5px;border:2px solid transparent;background-clip:content-box}
+  *::-webkit-scrollbar-thumb:hover{background:var(--ux-border-strong);background-clip:content-box;border:2px solid transparent}
+
+  /* Annotation pin animation */
+  @keyframes pinPop{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+  .ux-pin{animation:pinPop .35s cubic-bezier(.34,1.56,.64,1) backwards}
+
+  /* Soft skeleton-shimmer for placeholders */
+  @keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+  .ux-shimmer{
+    background:linear-gradient(90deg, var(--ux-border) 0%, var(--ux-panel-bg-alt) 50%, var(--ux-border) 100%);
+    background-size:200% 100%;
+    animation:shimmer 1.6s linear infinite;
+  }
+
+  /* Anchor the Tweaks panel next to the sidebar Preferences button */
+  .twk-panel{
+    bottom:60px !important;
+    top:auto !important;
+    right:auto !important;
+    left:256px !important;
+    transform-origin:bottom left !important;
+  }
+
+  /* Reusable subtle hover treatment for close / dismiss icon buttons. */
+  .ux-icon-btn{
+    transition: background-color .12s, color .12s, opacity .12s;
+  }
+  .ux-icon-btn:hover{
+    background: color-mix(in oklab, var(--ux-fg) 8%, transparent);
+    color: var(--ux-fg) !important;
+    opacity: 1 !important;
+  }
+  .ux-icon-btn:active{
+    background: color-mix(in oklab, var(--ux-fg) 14%, transparent);
+  }
+
+  /* Bar chart fill that animates in */
+  @keyframes growBar{from{height:0}to{height:var(--h,50%)}}
+</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="api.js"></script>
+<script type="text/babel" src="design-system/Atoms.jsx"></script>
+<script type="text/babel" src="ux-icon.jsx"></script>
+<script type="text/babel" src="notify.jsx"></script>
+<script type="text/babel" src="tweaks-panel.jsx"></script>
+<script type="text/babel" src="mock-data.jsx"></script>
+<script type="text/babel" src="subject-mock.jsx"></script>
+<script type="text/babel" src="annotated.jsx"></script>
+<script type="text/babel" src="app-chrome.jsx"></script>
+<script type="text/babel" src="screens/new-review.jsx"></script>
+<script type="text/babel" src="screens/jira-modal.jsx"></script>
+<script type="text/babel" src="screens/dashboards/a.jsx"></script>
+<script type="text/babel" src="screens/dashboards/b.jsx"></script>
+<script type="text/babel" src="screens/dashboards/c.jsx"></script>
+<script type="text/babel" src="screens/dashboards/shared.jsx"></script>
+<script type="text/babel" src="screens/finding-detail/tab-reasoning.jsx"></script>
+<script type="text/babel" src="screens/finding-detail/tab-fix.jsx"></script>
+<script type="text/babel" src="screens/finding-detail/tab-test.jsx"></script>
+<script type="text/babel" src="screens/finding-detail/tab-related.jsx"></script>
+<script type="text/babel" src="screens/finding-detail/index.jsx"></script>
+<script type="text/babel" src="screens/mobile-view.jsx"></script>
+<script type="text/babel" src="screens/settings.jsx"></script>
+<script type="text/babel" src="app.jsx"></script>
+</body>
+</html>
