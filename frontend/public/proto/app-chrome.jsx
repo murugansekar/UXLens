@@ -140,8 +140,7 @@ const RunListItem = ({run, selected, onClick}) => {
 // GitHub repo link styled to match SidebarNavRow. URL comes from the shell via ?gh=.
 const GithubRow = () => {
   const [hover, setHover] = React.useState(false);
-  const gh = new URLSearchParams(window.location.search).get('gh');
-  if (!gh) return null;
+  const gh = 'https://github.com/murugansekar/UXLens';
   return (
     <a href={gh} target="_blank" rel="noopener noreferrer"
        onMouseEnter={()=>setHover(true)} onMouseLeave={()=>setHover(false)}
